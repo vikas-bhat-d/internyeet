@@ -1,0 +1,6 @@
+node_modules/
+dist/
+internyeet.exe
+credentials.json
+config.json
+session.json
