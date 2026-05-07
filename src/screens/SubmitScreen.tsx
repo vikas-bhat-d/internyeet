@@ -65,8 +65,8 @@ export function SubmitScreen({ client, internshipId, internshipTitle, entries, s
     <Box flexDirection="column" paddingX={2} paddingY={1}>
       <Logo />
       <Label>SUBMITTING ENTRIES</Label>
-      <Muted>Internship: {internshipTitle}</Muted>
-      <Muted>Skills: {skillNames.join(', ') || 'none'}</Muted>
+      <Muted>{`Internship: ${internshipTitle}`}</Muted>
+      <Muted>{`Skills: ${skillNames.join(', ') || 'none'}`}</Muted>
       <Box height={1} />
 
       <ProgressBar done={done} total={total} width={44} />

@@ -1,0 +1,13 @@
+{
+  "internship": "Software Engineer -Intern",
+  "total": 67,
+  "dateRange": "2026-02-03 -> 2026-04-10",
+  "totalHours": 488,
+  "avgHours": 7.3,
+  "avgMood": 5,
+  "withBlockers": 0,
+  "withLinks": 0,
+  "missingDates": [
+    "2026-02-02"
+  ]
+}

@@ -91,14 +91,33 @@ export class ApiClient {
   }
 
   async fetchDiaryEntries(internshipId: number): Promise<DiaryEntry[]> {
-    const raw = await this.get<Record<string, unknown>>(`/api/v1/student/internship-diaries?internship_id=${internshipId}`);
-    // Handle both flat `{ data: [...] }` and paginated `{ data: { data: [...] } }`
-    const list: Array<Record<string, unknown>> = Array.isArray(raw.data)
-      ? (raw.data as Array<Record<string, unknown>>)
-      : Array.isArray((raw.data as Record<string, unknown>)?.data)
-        ? ((raw.data as Record<string, unknown>).data as Array<Record<string, unknown>>)
-        : [];
-    return list.map(e => ({
+    const extractList = (raw: Record<string, unknown>): Array<Record<string, unknown>> => {
+      if (Array.isArray(raw.data)) return raw.data as Array<Record<string, unknown>>;
+      const inner = (raw.data as Record<string, unknown>);
+      if (inner && Array.isArray(inner.data)) return inner.data as Array<Record<string, unknown>>;
+      return [];
+    };
+
+    const extractLastPage = (raw: Record<string, unknown>): number => {
+      const inner = (raw.data as Record<string, unknown>);
+      if (inner && typeof inner.last_page === 'number') return inner.last_page;
+      return 1;
+    };
+
+    const first = await this.get<Record<string, unknown>>(
+      `/api/v1/student/internship-diaries?internship_id=${internshipId}&page=1`
+    );
+    const lastPage = extractLastPage(first);
+    let all = extractList(first);
+
+    for (let page = 2; page <= lastPage; page++) {
+      const pageRaw = await this.get<Record<string, unknown>>(
+        `/api/v1/student/internship-diaries?internship_id=${internshipId}&page=${page}`
+      );
+      all = all.concat(extractList(pageRaw));
+    }
+
+    return all.map(e => ({
       date: e['date'] as string,
       description: e['description'] as string,
       learnings: e['learnings'] as string,

@@ -36,7 +36,7 @@ export function MainMenuScreen({ email, notification, onSelect }: Props) {
       {notification && <NotificationBanner message={notification.message} isError={notification.isError} />}
 
       <Label>MAIN MENU</Label>
-      <Muted>Logged in as {email}</Muted>
+      <Muted>{`Logged in as ${email}`}</Muted>
       <Box height={1} />
 
       <Box flexDirection="column">

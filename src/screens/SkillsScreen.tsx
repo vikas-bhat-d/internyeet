@@ -137,7 +137,7 @@ export function SkillsScreen({ onFetch, preSelectedIds = [], onConfirm, onBack }
             <Muted>No skills selected</Muted>
           )}
 
-          {confirmErr ? <ErrorText>{confirmErr}</ErrorText> : null}
+          {confirmErr !== '' ? <ErrorText>{confirmErr}</ErrorText> : null}
 
           <KeyHints hints={[
             { key: '↑↓', desc: 'navigate' },

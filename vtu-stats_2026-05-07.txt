@@ -1,0 +1,13 @@
+=== VTU Diary Stats ===
+Internship     : Software Engineer -Intern
+
+Total entries  : 67
+Date range     : 2026-02-03 -> 2026-04-10
+Total hours    : 488
+Avg hours/day  : 7.3
+Avg mood       : 5 / 5
+With blockers  : 0
+With links     : 0
+
+Missing weekdays (1):
+  2026-02-02  Mon
