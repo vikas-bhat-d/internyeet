@@ -72,8 +72,41 @@ export class ApiClient {
   }
 
   async fetchInternships(): Promise<Internship[]> {
-    const data = await this.get<{ data: Internship[] }>('/api/v1/student/internships?status=6');
-    return data.data;
+    const data = await this.get<{
+      data: {
+        data: Array<{
+          internship_id: number;
+          internship_details: {
+            name: string;
+            company: string;
+          };
+        }>;
+      };
+    }>('/api/v1/student/internship-applys?page=1&status=6');
+    return data.data.data.map(item => ({
+      id: item.internship_id,
+      title: item.internship_details.name,
+      company: item.internship_details.company,
+    }));
+  }
+
+  async fetchDiaryEntries(internshipId: number): Promise<DiaryEntry[]> {
+    const raw = await this.get<Record<string, unknown>>(`/api/v1/student/internship-diaries?internship_id=${internshipId}`);
+    // Handle both flat `{ data: [...] }` and paginated `{ data: { data: [...] } }`
+    const list: Array<Record<string, unknown>> = Array.isArray(raw.data)
+      ? (raw.data as Array<Record<string, unknown>>)
+      : Array.isArray((raw.data as Record<string, unknown>)?.data)
+        ? ((raw.data as Record<string, unknown>).data as Array<Record<string, unknown>>)
+        : [];
+    return list.map(e => ({
+      date: e['date'] as string,
+      description: e['description'] as string,
+      learnings: e['learnings'] as string,
+      blockers: e['blockers'] as string | undefined,
+      links: e['links'] as string | undefined,
+      hours: e['hours'] as number | undefined,
+      mood_slider: e['mood_slider'] as number | undefined,
+    }));
   }
 
   async getExistingEntry(internshipId: number, date: string): Promise<number> {

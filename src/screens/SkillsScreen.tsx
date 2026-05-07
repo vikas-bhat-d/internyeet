@@ -21,6 +21,7 @@ export function SkillsScreen({ onFetch, preSelectedIds = [], onConfirm, onBack }
   const [scrollOffset, setScrollOffset] = useState(0);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
+  const [confirmErr, setConfirmErr] = useState('');
   const fetched = useRef(false);
 
   useEffect(() => {
@@ -66,6 +67,11 @@ export function SkillsScreen({ onFetch, preSelectedIds = [], onConfirm, onBack }
       }
     } else if (key.return) {
       const chosenSkills = allSkills.filter(s => selected.has(s.id));
+      if (chosenSkills.length === 0) {
+        setConfirmErr('Select at least one skill before proceeding.');
+        return;
+      }
+      setConfirmErr('');
       onConfirm(chosenSkills);
     }
   });
@@ -130,6 +136,8 @@ export function SkillsScreen({ onFetch, preSelectedIds = [], onConfirm, onBack }
           ) : (
             <Muted>No skills selected</Muted>
           )}
+
+          {confirmErr ? <ErrorText>{confirmErr}</ErrorText> : null}
 
           <KeyHints hints={[
             { key: '↑↓', desc: 'navigate' },

@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+﻿import React, { useState, useCallback } from 'react';
 import { Box } from './ink-compat.js';
 import type { Screen, Credentials, Skill, Internship, DiaryEntry, SavedSession } from './types.js';
 import { ApiClient } from './api.js';
@@ -22,6 +22,9 @@ interface Notif {
   isError: boolean;
 }
 
+// Which top-level flow brought us into a sub-screen
+type FlowContext = 'diary' | 'stats' | null;
+
 export function App() {
   const [cfg, setCfg] = useState(loadConfig);
   const [creds, setCreds] = useState<Credentials | null>(loadCredentials);
@@ -29,7 +32,7 @@ export function App() {
 
   const session = loadSession();
   const [internship, setInternship] = useState<Internship | null>(
-    session ? { id: session.internshipId, title: session.internshipTitle } : null
+    session ? { id: session.internshipId, title: session.internshipTitle, company: '' } : null
   );
   const [skillState, setSkillState] = useState<{ ids: string[]; names: string[] }>({
     ids: session?.skillIds ?? [],
@@ -38,7 +41,8 @@ export function App() {
   const [dataPath, setDataPath] = useState(session?.dataPath ?? '');
   const [entries, setEntries] = useState<DiaryEntry[]>([]);
 
-  const [screen, setScreen] = useState<Screen>(creds ? 'login' : 'login');
+  const [screen, setScreen] = useState<Screen>('login');
+  const [flowContext, setFlowContext] = useState<FlowContext>(null);
   const [subScreen, setSubScreen] = useState<'none' | 'editCreds' | 'editUrl'>('none');
   const [notif, setNotif] = useState<Notif | undefined>();
   const [loginLoading, setLoginLoading] = useState(false);
@@ -46,7 +50,13 @@ export function App() {
 
   const notify = (message: string, isError = false) => setNotif({ message, isError });
 
-  // ── Login ─────────────────────────────────────────────────────────────────
+  const goMain = useCallback((note?: string, err = false) => {
+    setFlowContext(null);
+    setScreen('main');
+    if (note) notify(note, err);
+  }, []);
+
+  // â”€â”€ Login â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   const handleLogin = useCallback(async (email: string, password: string) => {
     setLoginLoading(true);
@@ -67,25 +77,29 @@ export function App() {
     }
   }, [cfg.baseUrl]);
 
-  // ── Main menu selects ─────────────────────────────────────────────────────
+  // â”€â”€ Main menu â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // 0 = Submit Diary Entry  1 = Get Stats  2 = Configure  3 = Quit
 
   const handleMainSelect = useCallback((idx: number) => {
     switch (idx) {
-      case 0: // Submit
-        if (!internship) { notify('Select an internship first', true); return; }
-        if (!dataPath) { notify('Set a data file first', true); return; }
-        if (skillState.ids.length === 0) { notify('Select skills first', true); return; }
-        setScreen('submit');
+      case 0:
+        setFlowContext('diary');
+        setScreen('internshipSelect');
         break;
-      case 1: setScreen('internshipSelect'); break;
-      case 2: setScreen('skills'); break;
-      case 3: setScreen('dataPath'); break;
-      case 4: setScreen('config'); break;
-      case 5: process.exit(0); break;
+      case 1:
+        setFlowContext('stats');
+        setScreen('internshipSelect');
+        break;
+      case 2:
+        setScreen('config');
+        break;
+      case 3:
+        process.exit(0);
+        break;
     }
-  }, [internship, dataPath, skillState]);
+  }, []);
 
-  // ── Config sub-screens ────────────────────────────────────────────────────
+  // â”€â”€ Config sub-screens â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   const handleConfigSelect = useCallback((action: 'editCreds' | 'editUrl' | 'deleteCreds' | 'back') => {
     if (action === 'editCreds') setSubScreen('editCreds');
@@ -100,7 +114,7 @@ export function App() {
     }
   }, []);
 
-  // ── Persist session helper ────────────────────────────────────────────────
+  // â”€â”€ Persist session â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   const persistSession = (
     int: Internship | null,
@@ -113,7 +127,7 @@ export function App() {
     }
   };
 
-  // ── Render ────────────────────────────────────────────────────────────────
+  // â”€â”€ Render â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   if (screen === 'login') {
     return (
@@ -176,17 +190,38 @@ export function App() {
     );
   }
 
+  // â”€â”€ Internship select (shared by diary + stats flows) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
   if (screen === 'internshipSelect') {
     return (
       <InternshipSelectScreen
         onFetch={() => client.fetchInternships()}
         onSelect={(int) => {
           setInternship(int);
-          persistSession(int, dataPath, skillState.ids, skillState.names);
-          setScreen('main');
-          notify(`Internship set: ${int.title}`);
+          if (flowContext === 'stats') {
+            setScreen('stats');
+          } else {
+            // diary flow: go to data file step
+            setScreen('dataPath');
+          }
         }}
-        onBack={() => setScreen('main')}
+        onBack={() => goMain()}
+      />
+    );
+  }
+
+  // â”€â”€ Diary flow: data file â†’ skills â†’ submit â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+  if (screen === 'dataPath') {
+    return (
+      <DataPathScreen
+        currentPath={dataPath}
+        onConfirm={(p, ents) => {
+          setDataPath(p);
+          setEntries(ents);
+          setScreen('skills');
+        }}
+        onBack={() => setScreen('internshipSelect')}
       />
     );
   }
@@ -201,26 +236,9 @@ export function App() {
           const names = skills.map(s => s.name);
           setSkillState({ ids, names });
           persistSession(internship, dataPath, ids, names);
-          setScreen('main');
-          notify(`${skills.length} skill(s) selected`);
+          setScreen('submit');
         }}
-        onBack={() => setScreen('main')}
-      />
-    );
-  }
-
-  if (screen === 'dataPath') {
-    return (
-      <DataPathScreen
-        currentPath={dataPath}
-        onConfirm={(p, ents) => {
-          setDataPath(p);
-          setEntries(ents);
-          persistSession(internship, p, skillState.ids, skillState.names);
-          setScreen('main');
-          notify(`Loaded ${ents.length} entries from ${p}`);
-        }}
-        onBack={() => setScreen('main')}
+        onBack={() => setScreen('dataPath')}
       />
     );
   }
@@ -234,33 +252,30 @@ export function App() {
         entries={entries}
         skillIds={skillState.ids}
         skillNames={skillState.names}
-        onDone={() => { setScreen('main'); notify('Submission complete!'); }}
+        onDone={() => goMain('Submission complete!')}
       />
     );
   }
+
+  // â”€â”€ Stats flow â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   if (screen === 'stats') {
     return (
       <StatsScreen
-        entries={entries}
-        internshipTitle={internship?.title ?? 'N/A'}
-        skillNames={skillState.names}
-        onBack={() => setScreen('main')}
+        client={client}
+        internshipId={internship!.id}
+        internshipTitle={internship!.title}
+        onBack={() => goMain()}
       />
     );
   }
 
-  // ── Main menu (default) ───────────────────────────────────────────────────
+  // â”€â”€ Main menu (default) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   return (
     <MainMenuScreen
       email={creds?.email ?? ''}
-      internshipTitle={internship?.title}
-      dataPath={dataPath}
-      selectedSkills={skillState.names}
       notification={notif}
       onSelect={handleMainSelect}
     />
   );
 }
-
-

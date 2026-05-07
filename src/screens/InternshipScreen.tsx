@@ -65,7 +65,7 @@ export function InternshipSelectScreen({ onFetch, onSelect, onBack }: Props) {
           <Box height={1} />
           <Box flexDirection="column">
             {internships.map((item, i) => (
-              <MenuItem key={item.id} label={item.title} sublabel={`ID: ${item.id}`} selected={cursor === i} />
+              <MenuItem key={item.id} label={item.title} sublabel={`${item.company}  ·  ID: ${item.id}`} selected={cursor === i} />
             ))}
           </Box>
           <KeyHints hints={[

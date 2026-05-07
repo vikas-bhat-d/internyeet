@@ -15,6 +15,7 @@ export interface Skill {
 export interface Internship {
   id: number;
   title: string;
+  company: string;
 }
 
 export interface DiaryEntry {
@@ -39,10 +40,10 @@ export type Screen =
   | 'login'
   | 'main'
   | 'config'
-  | 'skills'
-  | 'dataPath'
-  | 'submit'
   | 'credsMgmt'
   | 'internshipSelect'
+  | 'dataPath'
+  | 'skills'
+  | 'submit'
   | 'stats';
 

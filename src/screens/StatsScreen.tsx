@@ -1,13 +1,14 @@
-import React, { useEffect, useState, useRef } from 'react';
+﻿import React, { useEffect, useState, useRef } from 'react';
 import { Box, Text, useInput, TextInput } from '../ink-compat.js';
 import fs from 'fs';
 import type { DiaryEntry } from '../types.js';
-import { Logo, Label, Muted, KeyHints, ProgressBar, SuccessText } from '../components.js';
+import type { ApiClient } from '../api.js';
+import { Logo, Label, Muted, ErrorText, KeyHints, ProgressBar } from '../components.js';
 
 interface Props {
-  entries: DiaryEntry[];
+  client: ApiClient;
+  internshipId: number;
   internshipTitle: string;
-  skillNames: string[];
   onBack: () => void;
 }
 
@@ -30,7 +31,7 @@ function computeStats(entries: DiaryEntry[]): Stats {
   const withLinks = entries.filter(e => e.links && e.links.trim()).length;
   return {
     total,
-    dateRange: total ? `${sorted[0]!.date} → ${sorted[total - 1]!.date}` : 'N/A',
+    dateRange: total ? `${sorted[0]!.date} -> ${sorted[total - 1]!.date}` : 'N/A',
     totalHours,
     avgHours: total ? Math.round((totalHours / total) * 10) / 10 : 0,
     avgMood: total ? Math.round((totalMood / total) * 10) / 10 : 0,
@@ -39,32 +40,45 @@ function computeStats(entries: DiaryEntry[]): Stats {
   };
 }
 
-export function StatsScreen({ entries, internshipTitle, skillNames, onBack }: Props) {
+export function StatsScreen({ client, internshipId, internshipTitle, onBack }: Props) {
   const [progress, setProgress] = useState(0);
   const [statsReady, setStatsReady] = useState(false);
+  const [fetchErr, setFetchErr] = useState('');
   const [stats, setStats] = useState<Stats | null>(null);
   const [saveState, setSaveState] = useState<'none' | 'ask' | 'txt' | 'json'>('none');
   const [savePath, setSavePath] = useState('');
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const fetching = useRef(false);
 
   useEffect(() => {
+    if (fetching.current) return;
+    fetching.current = true;
+
     let p = 0;
-    timerRef.current = setInterval(() => {
-      p += Math.floor(Math.random() * 12) + 4;
-      if (p >= 100) {
-        p = 100;
-        clearInterval(timerRef.current!);
+    const timer = setInterval(() => {
+      p = Math.min(p + Math.floor(Math.random() * 8) + 3, 88);
+      setProgress(p);
+    }, 120);
+
+    client.fetchDiaryEntries(internshipId)
+      .then(entries => {
+        clearInterval(timer);
+        setProgress(100);
         setStats(computeStats(entries));
         setStatsReady(true);
         setSaveState('ask');
-      }
-      setProgress(p);
-    }, 60);
-    return () => clearInterval(timerRef.current!);
+      })
+      .catch(e => {
+        clearInterval(timer);
+        setFetchErr(String(e));
+        setStatsReady(true);
+      });
+
+    return () => clearInterval(timer);
   }, []);
 
   useInput((input, key) => {
     if (!statsReady) return;
+    if (fetchErr) { if (key.escape || key.return) onBack(); return; }
     if (saveState === 'ask') {
       if (input === 't' || input === 'T') setSaveState('txt');
       else if (input === 'j' || input === 'J') setSaveState('json');
@@ -72,11 +86,10 @@ export function StatsScreen({ entries, internshipTitle, skillNames, onBack }: Pr
     }
   });
 
-  const buildOutput = (s: Stats): string => {
-    return [
+  const buildOutput = (s: Stats): string =>
+    [
       '=== VTU Diary Stats ===',
       `Internship : ${internshipTitle}`,
-      `Skills     : ${skillNames.join(', ') || 'none'}`,
       '',
       `Total entries  : ${s.total}`,
       `Date range     : ${s.dateRange}`,
@@ -86,7 +99,6 @@ export function StatsScreen({ entries, internshipTitle, skillNames, onBack }: Pr
       `With blockers  : ${s.withBlockers}`,
       `With links     : ${s.withLinks}`,
     ].join('\n');
-  };
 
   return (
     <Box flexDirection="column" paddingX={2} paddingY={1}>
@@ -97,12 +109,19 @@ export function StatsScreen({ entries, internshipTitle, skillNames, onBack }: Pr
 
       {!statsReady && (
         <>
-          <Text color="cyan">Analyzing {entries.length} entries…</Text>
+          <Text color="cyan">Fetching diary entries from APIâ€¦</Text>
           <ProgressBar done={progress} total={100} width={44} />
         </>
       )}
 
-      {statsReady && stats && (
+      {statsReady && fetchErr && (
+        <>
+          <ErrorText>{fetchErr}</ErrorText>
+          <KeyHints hints={[{ key: 'Enter / Esc', desc: 'back to menu' }]} />
+        </>
+      )}
+
+      {statsReady && !fetchErr && stats && (
         <>
           <Box flexDirection="column" gap={0}>
             <Box gap={2}>
@@ -159,8 +178,8 @@ export function StatsScreen({ entries, internshipTitle, skillNames, onBack }: Pr
                   onSubmit={() => {
                     const p = savePath.trim() || `vtu-stats.${saveState === 'json' ? 'json' : 'txt'}`;
                     const content = saveState === 'json'
-                      ? JSON.stringify({ internship: internshipTitle, skills: skillNames, ...stats }, null, 2)
-                      : buildOutput(stats);
+                      ? JSON.stringify({ internship: internshipTitle, ...stats }, null, 2)
+                      : buildOutput(stats!);
                     try { fs.writeFileSync(p, content, 'utf-8'); } catch {}
                     onBack();
                   }}
@@ -174,6 +193,3 @@ export function StatsScreen({ entries, internshipTitle, skillNames, onBack }: Pr
     </Box>
   );
 }
-
-
-

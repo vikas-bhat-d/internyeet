@@ -12,7 +12,7 @@ export function Logo() {
       <Text color="cyan">  {'██║██║╚██╗██║   ██║   ██╔══╝  ██╔══██╗██║╚██╗██║  ╚██╔╝  ██╔══╝  ██╔══╝     ██║   '}</Text>
       <Text color="cyan">  {'██║██║ ╚████║   ██║   ███████╗██║  ██║██║ ╚████║   ██║   ███████╗███████╗   ██║   '}</Text>
       <Text color="cyan">  {'╚═╝╚═╝  ╚═══╝   ╚═╝   ╚══════╝╚═╝  ╚═╝╚═╝  ╚═══╝   ╚═╝   ╚══════╝╚══════╝   ╚═╝   '}</Text>
-      <Text color="yellow">  {'yeet your diary entries, king'}</Text>
+      <Text color="yellow">  {'yeet your diary entries, like a king'}</Text>
     </Box>
   );
 }
@@ -116,7 +116,6 @@ export function ProgressBar({ done, total, width = 40 }: { done: number; total: 
 
 export function MenuItem({
   label,
-  sublabel,
   selected,
 }: {
   label: string;
@@ -129,7 +128,6 @@ export function MenuItem({
       <Text color={selected ? 'white' : 'gray'} bold={selected}>
         {label}
       </Text>
-      {sublabel ? <Text color="gray">{sublabel}</Text> : null}
     </Box>
   );
 }
