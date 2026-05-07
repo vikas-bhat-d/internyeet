@@ -65,8 +65,8 @@ export function EditCredentialsScreen({ existingEmail, existingPassword, onSave,
       {err ? <ErrorText>{err}</ErrorText> : null}
 
       <KeyHints hints={[
-        { key: 'Enter', desc: 'next / save' },
-        { key: 'Tab / ↓↑', desc: 'switch field' },
+        { key: 'Enter', desc: 'next/save' },
+        { key: 'Tab/↓↑', desc: 'switch field' },
         { key: 'Esc', desc: 'cancel' },
       ]} />
     </Box>

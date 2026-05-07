@@ -114,8 +114,8 @@ export function SkillsScreen({ onFetch, preSelectedIds = [], onConfirm, onBack }
               const isCursor = realIdx === cursor;
               return (
                 <Box key={skill.id} gap={1}>
-                  <Text color={isCursor ? 'cyan' : 'gray'}>{isCursor ? '▶' : ' '}</Text>
-                  <Text color={isSelected ? 'green' : 'gray'}>{isSelected ? '●' : '○'}</Text>
+                  <Text color={isCursor ? 'cyan' : 'gray'}>{isCursor ? '▶ ' : '  '}</Text>
+                  <Text color={isSelected ? 'green' : 'gray'}>{isSelected ? '● ' : '○ '}</Text>
                   <Text color={isCursor ? 'white' : 'gray'} bold={isCursor}>{skill.name}</Text>
                 </Box>
               );

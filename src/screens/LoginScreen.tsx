@@ -115,8 +115,8 @@ export function LoginScreen({ existingEmail = '', existingPassword = '', onSubmi
       ) : null}
 
       <KeyHints hints={[
-        { key: 'Enter', desc: 'next / submit' },
-        { key: 'Tab / ↓↑', desc: 'switch field' },
+        { key: 'Enter', desc: 'next/submit' },
+        { key: 'Tab/↓↑', desc: 'switch field' },
         { key: 'Esc', desc: 'quit' },
       ]} />
     </Box>

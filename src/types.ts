@@ -44,6 +44,7 @@ export type Screen =
   | 'internshipSelect'
   | 'dataPath'
   | 'skills'
+  | 'confirm'
   | 'submit'
   | 'stats';
 

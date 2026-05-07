@@ -13,6 +13,7 @@ import { ConfigScreen } from './screens/ConfigScreen.js';
 import { EditCredentialsScreen, EditBaseUrlScreen } from './screens/CredentialsScreen.js';
 import { InternshipSelectScreen } from './screens/InternshipScreen.js';
 import { SkillsScreen } from './screens/SkillsScreen.js';
+import { ConfirmScreen } from './screens/ConfirmScreen.js';
 import { DataPathScreen } from './screens/DataPathScreen.js';
 import { SubmitScreen } from './screens/SubmitScreen.js';
 import { StatsScreen } from './screens/StatsScreen.js';
@@ -38,6 +39,7 @@ export function App() {
     ids: session?.skillIds ?? [],
     names: session?.skillNames ?? [],
   });
+  const [confirmedSkills, setConfirmedSkills] = useState<Skill[]>([]);
   const [dataPath, setDataPath] = useState(session?.dataPath ?? '');
   const [entries, setEntries] = useState<DiaryEntry[]>([]);
 
@@ -56,7 +58,6 @@ export function App() {
     if (note) notify(note, err);
   }, []);
 
-  // â”€â”€ Login â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   const handleLogin = useCallback(async (email: string, password: string) => {
     setLoginLoading(true);
@@ -77,7 +78,7 @@ export function App() {
     }
   }, [cfg.baseUrl]);
 
-  // â”€â”€ Main menu â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+ 
   // 0 = Submit Diary Entry  1 = Get Stats  2 = Configure  3 = Quit
 
   const handleMainSelect = useCallback((idx: number) => {
@@ -99,8 +100,6 @@ export function App() {
     }
   }, []);
 
-  // â”€â”€ Config sub-screens â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-
   const handleConfigSelect = useCallback((action: 'editCreds' | 'editUrl' | 'deleteCreds' | 'back') => {
     if (action === 'editCreds') setSubScreen('editCreds');
     else if (action === 'editUrl') setSubScreen('editUrl');
@@ -114,7 +113,6 @@ export function App() {
     }
   }, []);
 
-  // â”€â”€ Persist session â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   const persistSession = (
     int: Internship | null,
@@ -190,7 +188,6 @@ export function App() {
     );
   }
 
-  // â”€â”€ Internship select (shared by diary + stats flows) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   if (screen === 'internshipSelect') {
     return (
@@ -234,11 +231,25 @@ export function App() {
         onConfirm={(skills) => {
           const ids = skills.map(s => String(s.id));
           const names = skills.map(s => s.name);
+          setConfirmedSkills(skills);
           setSkillState({ ids, names });
           persistSession(internship, dataPath, ids, names);
-          setScreen('submit');
+          setScreen('confirm');
         }}
         onBack={() => setScreen('dataPath')}
+      />
+    );
+  }
+
+  if (screen === 'confirm') {
+    return (
+      <ConfirmScreen
+        internshipTitle={internship!.title}
+        dataPath={dataPath}
+        entries={entries}
+        skills={confirmedSkills}
+        onConfirm={() => setScreen('submit')}
+        onBack={() => setScreen('skills')}
       />
     );
   }

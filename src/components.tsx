@@ -60,10 +60,10 @@ interface KeyHint {
 
 export function KeyHints({ hints }: { hints: KeyHint[] }) {
   return (
-    <Box marginTop={1} gap={3} flexWrap="wrap">
+    <Box marginTop={1} gap={2} flexWrap="wrap">
       {hints.map(({ key, desc }) => (
-        <Box key={key} gap={1}>
-          <Text color="yellow" bold>{`[${key}]`}</Text>
+        <Box key={key} gap={2} marginBottom={1} marginRight={2}>
+          <Text color="yellow" bold>{`[${key}] `}</Text>
           <Text color="gray">{desc}</Text>
         </Box>
       ))}
@@ -123,8 +123,8 @@ export function MenuItem({
   selected: boolean;
 }) {
   return (
-    <Box gap={1}>
-      <Text color={selected ? 'cyan' : 'gray'}>{selected ? '▶' : ' '}</Text>
+    <Box gap={1} marginBottom={1}>
+      <Text color={selected ? 'cyan' : 'gray'}>{selected ? '▶ ' : '  '}</Text>
       <Text color={selected ? 'white' : 'gray'} bold={selected}>
         {label}
       </Text>
